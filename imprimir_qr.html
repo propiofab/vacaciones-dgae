@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartel Oficial de Vacaciones DGAE - Listo para Imprimir</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --orange: #F37021;
+      --dark-blue: #1C3B7E;
+      --text-primary: #0F172A;
+      --text-secondary: #64748B;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      color: var(--text-primary);
+    }
+
+    /* Controles en pantalla */
+    .controls {
+      background: white;
+      padding: 16px 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls h3 {
+      font-size: 15px;
+      color: var(--dark-blue);
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-field {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--dark-blue);
+    }
+
+    .btn {
+      background: var(--dark-blue);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #132a5c;
+    }
+
+    .btn-print {
+      background: var(--orange);
+    }
+
+    .btn-print:hover {
+      background: #d65b12;
+    }
+
+    /* Cartel listo para imprimir (A4 aproximado en pantalla) */
+    .poster-container {
+      background: white;
+      width: 100%;
+      max-width: 700px;
+      aspect-ratio: 1 / 1.4142; /* Proporción A4 */
+      padding: 60px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      border: 1px solid #e2e8f0;
+      background-image: radial-gradient(var(--dark-blue) 0.5px, transparent 0.5px), radial-gradient(var(--dark-blue) 0.5px, white 0.5px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      background-color: #ffffff;
+      /* Ajuste opaco para el fondo con puntos */
+      background-blend-mode: overlay;
+    }
+
+    /* Capa blanca sobre el patrón de fondo */
+    .poster-content {
+      position: absolute;
+      inset: 20px;
+      background: white;
+      border: 4px solid var(--dark-blue);
+      border-radius: 12px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .corner-decor {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 4px solid var(--orange);
+    }
+    .top-left { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .top-right { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+    .bottom-left { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+    .bottom-right { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+    .header {
+      text-align: center;
+      width: 100%;
+    }
+
+    .institution {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--dark-blue);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .department {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 80px;
+      height: 4px;
+      background: var(--orange);
+      margin: 0 auto 24px;
+      border-radius: 2px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--dark-blue);
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    /* QR Code */
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 30px 0;
+    }
+
+    .qr-frame {
+      border: 6px solid var(--dark-blue);
+      border-radius: 20px;
+      padding: 16px;
+      background: white;
+      box-shadow: 0 10px 25px rgba(28,59,126,0.12);
+      transition: transform 0.2s;
+    }
+
+    .qr-frame img {
+      width: 200px;
+      height: 200px;
+      display: block;
+    }
+
+    .scan-instruction {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--dark-blue);
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Pasos */
+    .steps-container {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-around;
+      gap: 16px;
+    }
+
+    .step-item {
+      flex: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--dark-blue);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-text {
+      font-size: 11px;
+      color: var(--text-primary);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Reglas para imprimir */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .controls {
+        display: none;
+      }
+      .poster-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        aspect-ratio: auto;
+      }
+      .poster-content {
+        inset: 0;
+        border-width: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Controles interactivos -->
+  <div class="controls">
+    <h3>Configuración del Cartel Mural</h3>
+    <p style="font-size: 12px; color: var(--text-secondary);">Ingrese la URL final donde publicará el archivo <strong>vacaciones.html</strong>. El código QR se actualizará automáticamente.</p>
+    <div class="input-row">
+      <input type="text" class="input-field" id="urlInput" placeholder="Ej: https://propiofab.github.io/vacaciones-dgae/vacaciones.html" value="https://propiofab.github.io/vacaciones-dgae/vacaciones.html">
+      <button class="btn" onclick="actualizarQR()">Generar QR</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir Cartel</button>
+    </div>
+  </div>
+
+  <!-- Cartel Mural Oficial -->
+  <div class="poster-container">
+    <div class="poster-content">
+      <!-- Decoración en esquinas -->
+      <div class="corner-decor top-left"></div>
+      <div class="corner-decor top-right"></div>
+      <div class="corner-decor bottom-left"></div>
+      <div class="corner-decor bottom-right"></div>
+
+      <!-- Encabezado -->
+      <div class="header">
+        <div class="institution">Fuerza Aérea Boliviana</div>
+        <div class="department">Dirección General de Aeronaves de Estado</div>
+        <div class="divider"></div>
+        <div class="title">Consulta Digital<br>de Vacaciones</div>
+        <div class="subtitle">GESTIÓN DE PERSONAL - TRANSPARENCIA Y CONTROL</div>
+      </div>
+
+      <!-- QR -->
+      <div class="qr-section">
+        <div class="qr-frame">
+          <img id="qrImage" src="" alt="Código QR de Consulta">
+        </div>
+        <div class="scan-instruction">
+          <span>📱 Escanea este código con tu celular</span>
+        </div>
+      </div>
+
+      <!-- Instrucciones de Uso -->
+      <div class="steps-container">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">Apunta con la cámara de tu celular al código QR</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">Abre el enlace web en tu navegador móvil</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">Escribe tu nombre o CM y consulta tu saldo en vivo</div>
+        </div>
+      </div>
+
+      <!-- Pie de página -->
+      <div class="footer">
+        Dirección General de Aeronaves de Estado • Gestión 2026
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function actualizarQR() {
+      const urlInput = document.getElementById('urlInput').value.trim();
+      const qrImage = document.getElementById('qrImage');
+      
+      if (!urlInput) {
+        alert('Por favor ingrese una URL válida');
+        return;
+      }
+      
+      const encodedUrl = encodeURIComponent(urlInput);
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodedUrl}&margin=10`;
+    }
+
+    // Inicializar por defecto
+    actualizarQR();
+  </script>
+</body>
+</html>

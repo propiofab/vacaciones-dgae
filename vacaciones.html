@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Vacaciones - DGAE</title>
+  <meta name="description" content="Consulta de días de vacación del personal de la D.G.A.E.">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --orange:#F37021;--dark-blue:#1C3B7E;--sky-blue:#A5D7E8;
+      --bg:#F0F4F8;--text-primary:#0F172A;--text-secondary:#64748B;--surface:#fff;
+    }
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      background:var(--bg);min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;
+    }
+
+    /* ── Top Bar ── */
+    .top-bar{
+      width:100%;background:linear-gradient(135deg,var(--dark-blue),#0F172A);
+      color:#fff;padding:20px 16px;text-align:center;position:relative;overflow:hidden;
+    }
+    .top-bar::before{content:'';position:absolute;top:-50px;right:-50px;width:140px;height:140px;background:rgba(255,255,255,.04);border-radius:50%}
+    .top-bar::after{content:'';position:absolute;bottom:-30px;left:-20px;width:90px;height:90px;background:rgba(243,112,33,.12);border-radius:50%}
+    .top-bar .inst{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;opacity:.6}
+    .top-bar .dept{font-size:11px;font-weight:600;opacity:.85;letter-spacing:.8px;margin-top:2px}
+    .top-bar h1{font-size:16px;font-weight:800;margin-top:8px;letter-spacing:.5px}
+    .top-bar .year{display:inline-block;background:var(--orange);padding:3px 14px;border-radius:20px;font-size:11px;font-weight:700;margin-top:8px}
+
+    /* ── Search Area ── */
+    .search-area{
+      width:100%;max-width:520px;padding:20px 16px 8px;
+    }
+    .search-box{
+      width:100%;padding:14px 16px 14px 44px;border:2px solid #e2e8f0;border-radius:14px;
+      font-size:15px;font-family:inherit;background:#fff;outline:none;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .search-box:focus{border-color:var(--dark-blue);box-shadow:0 0 0 3px rgba(28,59,126,.12)}
+    .search-wrap{position:relative}
+    .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--text-secondary)}
+    .search-hint{font-size:11px;color:var(--text-secondary);text-align:center;margin-top:8px;font-weight:500}
+
+    /* ── Results List ── */
+    .results{
+      width:100%;max-width:520px;padding:0 16px 16px;
+    }
+    .person-item{
+      background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;
+      display:flex;align-items:center;gap:12px;cursor:pointer;
+      border:1.5px solid #e2e8f0;transition:all .2s;
+    }
+    .person-item:hover{border-color:var(--dark-blue);box-shadow:0 2px 12px rgba(28,59,126,.1);transform:translateY(-1px)}
+    .person-item:active{transform:translateY(0)}
+    .person-item .av{
+      width:42px;height:42px;border-radius:50%;
+      background:linear-gradient(135deg,var(--dark-blue),var(--sky-blue));
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;
+    }
+    .person-item .av img{width:100%;height:100%;object-fit:cover}
+    .person-item .pi-name{font-size:14px;font-weight:700;color:var(--text-primary);line-height:1.3}
+    .person-item .pi-meta{font-size:11px;color:var(--text-secondary);font-weight:500}
+    .person-item .arrow{margin-left:auto;color:#cbd5e1;font-size:18px}
+
+    /* ── Detail Card ── */
+    .detail-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
+      display:flex;align-items:flex-end;justify-content:center;
+      animation:fadeIn .25s ease;
+    }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    .detail-card{
+      background:#fff;width:100%;max-width:520px;
+      border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;
+      animation:slideUp .35s ease;
+      padding-bottom:env(safe-area-inset-bottom,16px);
+    }
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+    .detail-handle{width:40px;height:4px;background:#e2e8f0;border-radius:4px;margin:12px auto}
+    .detail-close{
+      position:absolute;top:12px;right:16px;width:32px;height:32px;border-radius:50%;
+      background:#f1f5f9;border:none;font-size:18px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;color:var(--text-secondary);
+    }
+    .detail-close:hover{background:#e2e8f0}
+
+    .detail-header{position:relative;padding:8px 24px 20px;text-align:center;border-bottom:1px solid #f1f5f9}
+    .detail-header .d-avatar{
+      width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+      background:linear-gradient(135deg,var(--dark-blue),var(--sky-blue));
+      display:flex;align-items:center;justify-content:center;
+      font-size:28px;font-weight:800;color:#fff;overflow:hidden;
+      border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.1);
+    }
+    .detail-header .d-avatar img{width:100%;height:100%;object-fit:cover}
+    .detail-header h2{font-size:18px;color:var(--text-primary);font-weight:800}
+    .detail-header .d-meta{font-size:12px;color:var(--text-secondary);font-weight:500;margin-top:2px}
+    .detail-header .d-badge{
+      display:inline-block;background:rgba(243,112,33,.1);color:var(--orange);
+      padding:3px 12px;border-radius:20px;font-size:10px;font-weight:700;margin-top:6px;
+    }
+
+    .detail-body{padding:20px 24px}
+
+    .section-title{
+      display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;
+      color:var(--text-primary);margin-bottom:16px;
+    }
+    .section-title .ic{
+      width:28px;height:28px;background:#DBEAFE;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:14px;
+    }
+
+    /* Progress Ring */
+    .prog-container{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+    .ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
+    .ring-wrap svg{transform:rotate(-90deg);width:110px;height:110px}
+    .ring-bg{fill:none;stroke:#f1f5f9;stroke-width:8}
+    .ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+    .ring-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+    .ring-txt .num{font-size:28px;font-weight:800;color:var(--text-primary);line-height:1}
+    .ring-txt .lbl{font-size:9px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+    .stats-col{display:flex;flex-direction:column;gap:8px;flex:1}
+    .st-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8fafc;border-radius:10px}
+    .st-row .st-l{font-size:12px;color:var(--text-secondary);font-weight:500}
+    .st-row .st-v{font-size:15px;font-weight:700}
+
+    .banner{
+      padding:14px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;margin-bottom:16px;
+    }
+    .banner.ok{background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:1px solid #A7F3D0}
+    .banner.warn{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A}
+    .banner.bad{background:linear-gradient(135deg,#FEF2F2,#FECACA);border:1px solid #FCA5A5}
+    .banner .em{font-size:24px}
+    .banner .bi h3{font-size:14px;font-weight:700}
+    .banner .bi p{font-size:11px;font-weight:500;opacity:.8}
+    .banner.ok .bi h3{color:#059669}.banner.ok .bi p{color:#047857}
+    .banner.warn .bi h3{color:#D97706}.banner.warn .bi p{color:#B45309}
+    .banner.bad .bi h3{color:#DC2626}.banner.bad .bi p{color:#B91C1C}
+
+    .breakdown{display:flex;gap:10px;margin-bottom:8px}
+    .bd-item{flex:1;padding:14px 12px;border-radius:12px;text-align:center}
+    .bd-item.n{background:#EFF6FF;border:1px solid #BFDBFE}
+    .bd-item.s{background:#F0F9FF;border:1px solid #BAE6FD}
+    .bd-item .bd-v{font-size:24px;font-weight:800}
+    .bd-item.n .bd-v{color:#2563EB}
+    .bd-item.s .bd-v{color:#0EA5E9}
+    .bd-item .bd-l{font-size:10px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+
+    .detail-footer{
+      padding:14px 24px;border-top:1px solid #f1f5f9;text-align:center;
+    }
+    .detail-footer .ts{font-size:10px;color:var(--text-secondary);font-weight:500}
+    .detail-footer .br{font-size:9px;color:#cbd5e1;margin-top:3px;font-weight:600;letter-spacing:1px}
+
+    .exceeded-tag{
+      display:inline-block;background:#DC2626;color:#fff;padding:3px 10px;
+      border-radius:20px;font-size:10px;font-weight:700;margin-left:8px;
+      animation:pulse 1.5s infinite;
+    }
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+    /* ── Loading & Empty ── */
+    .loading{display:flex;flex-direction:column;align-items:center;padding:60px 20px;gap:16px}
+    .spinner{width:40px;height:40px;border:3px solid var(--sky-blue);border-top-color:var(--dark-blue);border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty-state{text-align:center;padding:48px 20px;color:var(--text-secondary)}
+    .empty-state .es-icon{font-size:48px;margin-bottom:12px}
+    .empty-state p{font-size:13px}
+
+    .count-badge{
+      font-size:11px;color:var(--text-secondary);font-weight:600;
+      margin-bottom:8px;padding-left:4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="inst">FUERZA AÉREA BOLIVIANA</div>
+    <div class="dept">DIRECCIÓN GENERAL DE AERONAVES DE ESTADO</div>
+    <h1>CONTROL DE VACACIONES</h1>
+    <div class="year" id="yearBadge"></div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-area">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
+      <input class="search-box" id="searchInput" type="text" placeholder="Buscar por nombre o CM..." autocomplete="off"/>
+    </div>
+    <div class="search-hint">Escriba su nombre o carnet militar para consultar</div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="loading" id="loader">
+      <div class="spinner"></div>
+      <p style="color:var(--text-secondary);font-size:13px">Cargando personal...</p>
+    </div>
+  </div>
+
+  <!-- Detail overlay -->
+  <div id="detailOverlay"></div>
+
+<script>
+const SB_URL = 'https://ttvztmfqoscxsuyxwolu.supabase.co';
+const SB_KEY = 'sb_publishable_wo9Hs7iaBqn5uAAtNTVjow_6v58XSEz';
+const YEAR = new Date().getFullYear();
+
+document.getElementById('yearBadge').textContent = `GESTIÓN ${YEAR}`;
+
+let allPersonal = [];
+
+async function sbFetch(table, q='') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${q}`, {
+    headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+  });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function loadPersonal() {
+  try {
+    allPersonal = await sbFetch('personal', 'select=id,nombre,grado,dias_vacaciones,foto_url,sort_order&order=sort_order.asc');
+    renderList(allPersonal);
+  } catch(e) {
+    document.getElementById('results').innerHTML = `
+      <div class="empty-state"><div class="es-icon">⚠️</div><p>Error al cargar datos. Verifique su conexión.</p></div>`;
+  }
+}
+
+function renderList(list) {
+  const container = document.getElementById('results');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><div class="es-icon">🔍</div><p>No se encontraron resultados</p></div>`;
+    return;
+  }
+  let html = `<div class="count-badge">${list.length} resultado${list.length!==1?'s':''}</div>`;
+  for (const p of list) {
+    const avInner = p.foto_url
+      ? `<img src="${p.foto_url}" alt="" onerror="this.parentElement.textContent='${p.nombre[0].toUpperCase()}'"/>`
+      : p.nombre[0].toUpperCase();
+    html += `
+      <div class="person-item" onclick="showDetail('${p.id}')">
+        <div class="av">${avInner}</div>
+        <div>
+          <div class="pi-name">${p.nombre}</div>
+          <div class="pi-meta">${p.grado} • CM: ${p.id}</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (!q) { renderList(allPersonal); return; }
+  const filtered = allPersonal.filter(p =>
+    p.nombre.toLowerCase().includes(q) || p.id.toString().includes(q) || p.grado.toLowerCase().includes(q)
+  );
+  renderList(filtered);
+});
+
+async function showDetail(id) {
+  const person = allPersonal.find(p => p.id === id);
+  if (!person) return;
+
+  const overlay = document.getElementById('detailOverlay');
+  overlay.innerHTML = `
+    <div class="detail-overlay" onclick="if(event.target===this)closeDetail()">
+      <div class="detail-card">
+        <div class="detail-handle"></div>
+        <div class="detail-header">
+          <button class="detail-close" onclick="closeDetail()">✕</button>
+          <div class="d-avatar">${person.foto_url
+            ? `<img src="${person.foto_url}" alt="" onerror="this.parentElement.textContent='${person.nombre[0].toUpperCase()}'"/>`
+            : person.nombre[0].toUpperCase()}</div>
+          <h2>${person.nombre}</h2>
+          <div class="d-meta">${person.grado} • CM: ${person.id}</div>
+          <div class="d-badge">Dirección General de Aeronaves de Estado</div>
+        </div>
+        <div class="detail-body">
+          <div class="loading" id="detailLoader"><div class="spinner"></div><p style="color:var(--text-secondary);font-size:12px">Consultando vacaciones...</p></div>
+        </div>
+      </div>
+    </div>`;
+
+  document.body.style.overflow = 'hidden';
+
+  try {
+    const asistencias = await sbFetch('asistencias',
+      `personal_id=eq.${id}&fecha=gte.${YEAR}-01-01&fecha=lte.${YEAR}-12-31&select=estado,observaciones,fecha`);
+
+    let vNormal = 0, vPermiso = 0;
+    for (const rec of asistencias) {
+      const est = (rec.estado||'').toUpperCase();
+      if (est === 'VACACIÓN') vNormal++;
+      if (est === 'PERMISO VACACIÓN') vPermiso++;
+      const obs = rec.observaciones || '';
+      if (obs.trim().startsWith('{') && obs.trim().endsWith('}')) {
+        try {
+          const d = JSON.parse(obs);
+          if (d.sub_registros) for (const s of d.sub_registros) {
+            const se = (s.estado||'').toUpperCase();
+            if (se === 'VACACIÓN') vNormal++;
+            if (se === 'PERMISO VACACIÓN') vPermiso++;
+          }
+        } catch(e){}
+      }
+    }
+
+    const usados = vNormal + vPermiso;
+    const limite = person.dias_vacaciones || 30;
+    const rest = limite - usados;
+    const pct = Math.min(usados / limite, 1);
+    const exc = usados > limite;
+
+    const R = 45, C = 2*Math.PI*R, off = C*(1-pct);
+    let sc = '#3B82F6';
+    if (exc) sc = '#DC2626'; else if (pct > .8) sc = '#F59E0B';
+
+    let bc, em, bt, bd;
+    if (exc) { bc='bad'; em='🚨'; bt=`Sobregiro: ${usados-limite} días excedidos`; bd='Se han utilizado más días de los asignados'; }
+    else if (pct > .8) { bc='warn'; em='⚡'; bt=`Quedan solo ${rest} días`; bd='Vacaciones casi agotadas'; }
+    else { bc='ok'; em='✅'; bt=`${rest} días disponibles`; bd='Saldo de vacación saludable'; }
+
+    const now = new Date();
+    const ts = now.toLocaleDateString('es-BO',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+    document.querySelector('.detail-body').innerHTML = `
+      <div class="section-title">
+        <div class="ic">🏖️</div> Control de Vacaciones ${YEAR}
+        ${exc ? '<span class="exceeded-tag">EXCEDIDO</span>' : ''}
+      </div>
+
+      <div class="prog-container">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 110 110">
+            <circle class="ring-bg" cx="55" cy="55" r="${R}"/>
+            <circle class="ring-fg" cx="55" cy="55" r="${R}" stroke="${sc}" stroke-dasharray="${C}" stroke-dashoffset="${off}"/>
+          </svg>
+          <div class="ring-txt"><div class="num">${usados}</div><div class="lbl">Usados</div></div>
+        </div>
+        <div class="stats-col">
+          <div class="st-row"><span class="st-l">Total Anual</span><span class="st-v" style="color:var(--dark-blue)">${limite}</span></div>
+          <div class="st-row"><span class="st-l">Utilizados</span><span class="st-v" style="color:${sc}">${usados}</span></div>
+          <div class="st-row"><span class="st-l">${exc?'Sobregiro':'Restantes'}</span><span class="st-v" style="color:${exc?'#DC2626':'#059669'}">${exc?usados-limite:rest}</span></div>
+        </div>
+      </div>
+
+      <div class="banner ${bc}">
+        <div class="em">${em}</div>
+        <div class="bi"><h3>${bt}</h3><p>${bd}</p></div>
+      </div>
+
+      <div class="breakdown">
+        <div class="bd-item n"><div class="bd-v">${vNormal}</div><div class="bd-l">Vacación Normal</div></div>
+        <div class="bd-item s"><div class="bd-v">${vPermiso}</div><div class="bd-l">Permiso Vacación</div></div>
+      </div>
+
+      <div class="detail-footer">
+        <div class="ts">Consultado: ${ts}</div>
+        <div class="br">SISTEMA PARTE DGAE — IRON</div>
+      </div>`;
+
+  } catch(e) {
+    document.querySelector('.detail-body').innerHTML = `
+      <div class="empty-state"><div class="es-icon">⚠️</div><p>Error al consultar. Intente de nuevo.</p></div>`;
+  }
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+window.addEventListener('popstate', () => { closeDetail(); });
+loadPersonal();
+</script>
+</body>
+</html>
