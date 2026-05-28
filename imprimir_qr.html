@@ -28,7 +28,7 @@
     /* Controles en pantalla */
     .controls {
       background: white;
-      padding: 16px 24px;
+      padding: 24px;
       border-radius: 14px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.05);
       margin-bottom: 30px;
@@ -36,11 +36,11 @@
       max-width: 700px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
     .controls h3 {
-      font-size: 15px;
+      font-size: 16px;
       color: var(--dark-blue);
       font-weight: 700;
     }
@@ -57,7 +57,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
     }
 
@@ -73,7 +73,7 @@
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
       transition: background 0.2s;
     }
 
@@ -190,7 +190,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 30px 0;
+      margin: 20px 0 10px 0;
     }
 
     .qr-frame {
@@ -218,6 +218,44 @@
       gap: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    /* Periodos de Vacación */
+    .periodos-container {
+      width: 100%;
+      background: #fff;
+      border: 2px solid var(--dark-blue);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 10px 0 15px 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+    .periodos-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--dark-blue);
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--orange);
+      padding-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .periodos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .periodo-row {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      letter-spacing: 0.2px;
     }
 
     /* Pasos */
@@ -301,11 +339,25 @@
   <!-- Controles interactivos -->
   <div class="controls">
     <h3>Configuración del Cartel Mural</h3>
-    <p style="font-size: 12px; color: var(--text-secondary);">Ingrese la URL final donde publicará el archivo <strong>vacaciones.html</strong>. El código QR se actualizará automáticamente.</p>
-    <div class="input-row">
-      <input type="text" class="input-field" id="urlInput" placeholder="Ej: https://propiofab.github.io/vacaciones-dgae/vacaciones.html" value="https://propiofab.github.io/vacaciones-dgae/vacaciones.html">
-      <button class="btn" onclick="actualizarQR()">Generar QR</button>
-      <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir Cartel</button>
+    <p style="font-size: 12px; color: var(--text-secondary);">Ingrese la URL del portal e indique los períodos autorizados vigentes. El cartel se actualizará en tiempo real para ser impreso.</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <h4 style="font-size: 13px; color: var(--dark-blue); font-weight: 700;">Enlace del Portal de Vacaciones:</h4>
+      <div class="input-row">
+        <input type="text" class="input-field" id="urlInput" placeholder="Ej: https://propiofab.github.io/vacaciones-dgae/vacaciones.html" value="https://propiofab.github.io/vacaciones-dgae/vacaciones.html">
+        <button class="btn" onclick="actualizarQR()">Generar QR</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
+      <h4 style="font-size: 13px; color: var(--dark-blue); font-weight: 700;">Períodos Oficiales de Vacación (Configurables):</h4>
+      <input type="text" class="input-field" id="periodo1" value="DESDE 24 DE MARZO DEL 2026 HASTA EL 31 DE JULIO DEL 2026">
+      <input type="text" class="input-field" id="periodo2" value="DESDE 11 DE AGOSTO DEL 2026 HASTA EL 01 DE OCTUBRE DEL 2026">
+      <input type="text" class="input-field" id="periodo3" value="DESDE 15 DE OCTUBRE DEL 2026 HASTA EL 11 DE DICIEMBRE DEL 2026">
+      <div style="display: flex; gap: 10px; margin-top: 4px;">
+        <button class="btn" onclick="actualizarPeriodos()" style="flex: 1;">✓ Aplicar Períodos</button>
+        <button class="btn btn-print" onclick="window.print()" style="flex: 1;">🖨️ Imprimir Cartel</button>
+      </div>
     </div>
   </div>
 
@@ -334,6 +386,16 @@
         </div>
         <div class="scan-instruction">
           <span>📱 Escanea este código con tu celular</span>
+        </div>
+      </div>
+
+      <!-- Períodos Autorizados -->
+      <div class="periodos-container">
+        <div class="periodos-title">📅 PERÍODOS DE VACACIÓN AUTORIZADOS - GESTIÓN 2026</div>
+        <div class="periodos-list">
+          <div class="periodo-row" id="pRow1">DESDE 24 DE MARZO DEL 2026 HASTA EL 31 DE JULIO DEL 2026</div>
+          <div class="periodo-row" id="pRow2">DESDE 11 DE AGOSTO DEL 2026 HASTA EL 01 DE OCTUBRE DEL 2026</div>
+          <div class="periodo-row" id="pRow3">DESDE 15 DE OCTUBRE DEL 2026 HASTA EL 11 DE DICIEMBRE DEL 2026</div>
         </div>
       </div>
 
@@ -372,6 +434,12 @@
       
       const encodedUrl = encodeURIComponent(urlInput);
       qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=450x450&data=${encodedUrl}&margin=10`;
+    }
+
+    function actualizarPeriodos() {
+      document.getElementById('pRow1').textContent = document.getElementById('periodo1').value.trim();
+      document.getElementById('pRow2').textContent = document.getElementById('periodo2').value.trim();
+      document.getElementById('pRow3').textContent = document.getElementById('periodo3').value.trim();
     }
 
     // Inicializar por defecto
