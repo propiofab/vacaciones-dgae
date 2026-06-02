@@ -146,14 +146,6 @@
     .banner.warn .bi h3{color:#D97706}.banner.warn .bi p{color:#B45309}
     .banner.bad .bi h3{color:#DC2626}.banner.bad .bi p{color:#B91C1C}
 
-    .detail-list{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin-bottom:16px}
-    .dl-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e2e8f0}
-    .dl-row:last-child{border-bottom:none}
-    .dl-row .dl-letter{font-size:11px;font-weight:700;color:var(--dark-blue);min-width:22px}
-    .dl-row .dl-label{font-size:11px;color:var(--text-secondary);font-weight:500;flex:1}
-    .dl-row .dl-val{font-size:13px;font-weight:700;color:var(--text-primary);min-width:40px;text-align:right}
-    .dl-row .dl-unit{font-size:10px;color:var(--text-secondary);font-weight:500;min-width:30px;text-align:left;margin-left:4px}
-
     .breakdown{display:flex;gap:10px;margin-bottom:8px}
     .bd-item{flex:1;padding:14px 12px;border-radius:12px;text-align:center}
     .bd-item.n{background:#EFF6FF;border:1px solid #BFDBFE}
@@ -330,7 +322,8 @@ async function showDetail(id) {
 
     const usados = vNormal + vPermiso;
     const limite = person.dias_vacaciones || 30;
-    const rest = limite - usados;
+    const colectiva = 5;
+    const rest = limite - usados - colectiva;
     const pct = Math.min(usados / limite, 1);
     const exc = usados > limite;
 
@@ -361,17 +354,11 @@ async function showDetail(id) {
           <div class="ring-txt"><div class="num">${usados}</div><div class="lbl">Usados</div></div>
         </div>
         <div class="stats-col">
-          <div class="st-row"><span class="st-l">Total Anual</span><span class="st-v" style="color:var(--dark-blue)">${limite}</span></div>
+          <div class="st-row"><span class="st-l">Por Ley le corresponde</span><span class="st-v" style="color:var(--dark-blue)">${limite}</span></div>
           <div class="st-row"><span class="st-l">Utilizados</span><span class="st-v" style="color:${sc}">${usados}</span></div>
+          <div class="st-row"><span class="st-l">Vacación Colectiva</span><span class="st-v" style="color:var(--orange)">${colectiva}</span></div>
           <div class="st-row"><span class="st-l">${exc?'Sobregiro':'Restantes'}</span><span class="st-v" style="color:${exc?'#DC2626':'#059669'}">${exc?usados-limite:rest}</span></div>
         </div>
-      </div>
-
-      <div class="detail-list">
-        <div class="dl-row"><span class="dl-letter">a)</span><span class="dl-label">Por Ley le corresponde</span><span class="dl-val">${limite}</span><span class="dl-unit">días</span></div>
-        <div class="dl-row"><span class="dl-letter">b)</span><span class="dl-label">Deducidos por permiso actual</span><span class="dl-val">${vPermiso}</span><span class="dl-unit">${vPermiso===1?'día':'días'}</span></div>
-        <div class="dl-row"><span class="dl-letter">c)</span><span class="dl-label">Deducidos por permiso anteriores</span><span class="dl-val">0</span><span class="dl-unit">días</span></div>
-        <div class="dl-row"><span class="dl-letter">d)</span><span class="dl-label">Concedidos con cargo a vacación colectiva</span><span class="dl-val">5</span><span class="dl-unit">días</span></div>
       </div>
 
       <div class="banner ${bc}">
